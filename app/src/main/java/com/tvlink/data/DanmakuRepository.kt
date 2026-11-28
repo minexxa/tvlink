@@ -174,25 +174,27 @@ object DanmakuRepository {
 
     // ---------------- 响应解析 ----------------
 
-    private fun findEpisode(body: String, episode: String, epNum: Int): String? = try {
-        val obj = json.parseToJsonElement(body).jsonObject
-        val eps = findEpisodeArray(obj) ?: return@try null
-        var first: String? = null
-        for (el in eps) {
-            val e = el.jsonObject
-            val id = asText(e["episodeId"] ?: e["id"])
-            if (id.isEmpty()) continue
-            if (first == null) first = id
-            val title = asText(e["episodeTitle"] ?: e["title"] ?: e["name"])
-            if (episode.isNotEmpty() && title.contains(episode)) return@try id
-            val number = parseNum(asText(e["episodeNumber"] ?: e["number"] ?: e["sort"]))
-            if (epNum > 0 && number == epNum) return@try id
-            if (epNum > 0 && extractNumber(title) == epNum) return@try id
+    private fun findEpisode(body: String, episode: String, epNum: Int): String? {
+        try {
+            val obj = json.parseToJsonElement(body).jsonObject
+            val eps = findEpisodeArray(obj) ?: return null
+            var first: String? = null
+            for (el in eps) {
+                val e = el.jsonObject
+                val id = asText(e["episodeId"] ?: e["id"])
+                if (id.isEmpty()) continue
+                if (first == null) first = id
+                val title = asText(e["episodeTitle"] ?: e["title"] ?: e["name"])
+                if (episode.isNotEmpty() && title.contains(episode)) return id
+                val number = parseNum(asText(e["episodeNumber"] ?: e["number"] ?: e["sort"]))
+                if (epNum > 0 && number == epNum) return id
+                if (epNum > 0 && extractNumber(title) == epNum) return id
+            }
+            // 电影类型回落第一条；电视剧集数没匹配上就不回落（避免张冠李戴）
+            return if (episode.isEmpty()) first else if (isMovieResult(body)) first else null
+        } catch (_: Exception) {
+            return null
         }
-        // 电影类型回落第一条；电视剧集数没匹配上就不回落（避免张冠李戴）
-        if (episode.isEmpty()) first else if (isMovieResult(body)) first else null
-    } catch (_: Exception) {
-        null
     }
 
     private fun findEpisodeArray(obj: JsonObject): JsonArray? {
@@ -208,22 +210,26 @@ object DanmakuRepository {
         return null
     }
 
-    private fun isMovieResult(body: String): Boolean = try {
-        val obj = json.parseToJsonElement(body).jsonObject
-        val animes = obj["animes"]?.jsonArray ?: obj["anime"]?.jsonArray ?: obj["data"]?.jsonArray
-            ?: return@try false
-        animes.any { asText(it.jsonObject["type"] ?: it.jsonObject["typeDescription"]) == "电影" }
-    } catch (_: Exception) {
-        false
+    private fun isMovieResult(body: String): Boolean {
+        try {
+            val obj = json.parseToJsonElement(body).jsonObject
+            val animes = obj["animes"]?.jsonArray ?: obj["anime"]?.jsonArray ?: obj["data"]?.jsonArray
+                ?: return false
+            return animes.any { asText(it.jsonObject["type"] ?: it.jsonObject["typeDescription"]) == "电影" }
+        } catch (_: Exception) {
+            return false
+        }
     }
 
-    private fun findAnimeId(body: String): String = try {
-        val obj = json.parseToJsonElement(body).jsonObject
-        val arr = obj["animes"]?.jsonArray ?: obj["anime"]?.jsonArray ?: obj["data"]?.jsonArray
-        val first = arr?.firstOrNull()?.jsonObject ?: return@try ""
-        asText(first["animeId"] ?: first["id"])
-    } catch (_: Exception) {
-        ""
+    private fun findAnimeId(body: String): String {
+        try {
+            val obj = json.parseToJsonElement(body).jsonObject
+            val arr = obj["animes"]?.jsonArray ?: obj["anime"]?.jsonArray ?: obj["data"]?.jsonArray
+            val first = arr?.firstOrNull()?.jsonObject ?: return ""
+            return asText(first["animeId"] ?: first["id"])
+        } catch (_: Exception) {
+            return ""
+        }
     }
 
     private fun parseSearchList(body: String, base: String): List<SearchResult> = try {
