@@ -2,6 +2,7 @@ package com.tvlink.player
 
 import android.view.View
 import com.tvlink.data.DanmuSettings
+import master.flame.danmaku.danmaku.model.BaseDanmaku
 import master.flame.danmaku.danmaku.model.IDisplayer
 import master.flame.danmaku.danmaku.model.android.DanmakuContext
 import master.flame.danmaku.ui.widget.DanmakuView
@@ -55,8 +56,9 @@ object DanmakuController {
         items = DanmuXml.parse(xml)
         prepared = false
         started = false
-        view?.post { v ->
-            if (view === v) prepared = prepareView(v)
+        view?.post {
+            val v = view ?: return@post
+            prepared = prepareView(v)
         }
     }
 
@@ -64,7 +66,9 @@ object DanmakuController {
         items = emptyList()
         prepared = false
         started = false
-        view?.post { v -> try { v.release() } catch (_: Exception) {} }
+        view?.post {
+            try { view?.release() } catch (_: Exception) {}
+        }
     }
 
     private fun prepareView(v: DanmakuView): Boolean = try {

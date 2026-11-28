@@ -121,7 +121,7 @@ fun PlayerScreen(
                 }
             },
             update = { v ->
-                v.translationY = com.tvlink.data.DanmuSettings.topMargin.value
+                v.translationY = com.tvlink.data.DanmuSettings.topMargin.value.toFloat()
             },
             modifier = Modifier.fillMaxSize(),
         )

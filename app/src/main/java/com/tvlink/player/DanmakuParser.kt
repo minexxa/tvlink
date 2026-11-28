@@ -67,9 +67,10 @@ class TvDanmakuParser(
         return this
     }
 
-    private fun create(data: DanmuItem): BaseDanmaku? = try {
+    private fun create(data: DanmuItem): BaseDanmaku? {
         val v = data.param.split(',')
         if (v.size < 4) return null
+        return try {
         val type = v[1].trim().toInt()
         val item = mContext.mDanmakuFactory.createDanmaku(type, mContext) ?: return null
         item.time = (v[0].trim().toFloat() * 1000).toLong()
@@ -93,7 +94,8 @@ class TvDanmakuParser(
         DanmakuUtils.fillText(item, finalText)
         if (item.type == BaseDanmaku.TYPE_SPECIAL && item is SpecialDanmaku) return null
         item
-    } catch (_: Throwable) {
-        null
+        } catch (_: Throwable) {
+            null
+        }
     }
 }

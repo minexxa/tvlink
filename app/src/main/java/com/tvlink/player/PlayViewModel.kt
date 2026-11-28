@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.PlaybackException
+import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import com.tvlink.data.DanmakuRepository
 import com.tvlink.data.DanmuSettings
@@ -88,9 +89,9 @@ class PlayViewModel(application: Application) : AndroidViewModel(application) {
 
     val exoPlayer: ExoPlayer by lazy {
         ExoPlayer.Builder(application).build().apply {
-            addListener(object : ExoPlayer.Listener {
+            addListener(object : Player.Listener {
                 override fun onPlaybackStateChanged(state: Int) {
-                    _buffering.value = state == ExoPlayer.STATE_BUFFERING
+                    _buffering.value = state == Player.STATE_BUFFERING
                 }
                 override fun onPlayerError(error: PlaybackException) {
                     showToast("播放出错：${error.message ?: "未知错误"}")

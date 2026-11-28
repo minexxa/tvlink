@@ -86,7 +86,7 @@ object DanmakuRepository {
         parseSearchList(body, base)
     }
 
-    /** 加载云搜选中的条目 → B 站 XML（内置条目须取 comment 再转；自定义地址直接当 XML/URL */}
+    /** 加载云搜选中的条目 → B 站 XML（内置条目须取 comment 再转；自定义地址直接当 XML/URL） */
     suspend fun loadSearchResult(result: SearchResult): String? = withContext(Dispatchers.IO) {
         if (result.commentUrl.startsWith("http")) {
             val body = try { getWithRetry(result.commentUrl) } catch (_: Exception) { return@withContext null }
