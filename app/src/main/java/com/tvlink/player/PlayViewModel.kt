@@ -77,6 +77,7 @@ class PlayViewModel(application: Application) : AndroidViewModel(application) {
             }
             pendingTitle = resolved.title
             pendingEpisodeNo = resolved.episode
+            val title = resolved.title
 
             _state.value = PlayState.Loading("正在搜索「$title」…")
             val candidates = repo.search(title)
