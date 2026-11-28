@@ -70,13 +70,13 @@ class PlayViewModel(application: Application) : AndroidViewModel(application) {
         }
         viewModelScope.launch {
             _state.value = PlayState.Loading("正在读取页面片名…")
-            val title = TitleResolver.fetchHtmlTitle(link)
-            if (title.isEmpty()) {
+            val resolved = TitleResolver.resolve(link)
+            if (resolved.title.isEmpty()) {
                 _state.value = PlayState.Error("无法读取片名，请检查链接是否可访问")
                 return@launch
             }
-            pendingTitle = title
-            pendingEpisodeNo = TitleResolver.extractEpisode(link, title)
+            pendingTitle = resolved.title
+            pendingEpisodeNo = resolved.episode
 
             _state.value = PlayState.Loading("正在搜索「$title」…")
             val candidates = repo.search(title)

@@ -77,15 +77,26 @@ app/src/main/java/com/tvlink/
 
 ## 编译
 
-CI（GitHub Actions）推送 `master`/`main` 自动构建，产物 `tvlink-*-unsigned.apk`。
+签名信息已直接写入工程（`app/signing/tvlink.jks` + `app/build.gradle.kts` 内密码/别名），
+debug 与 release 均带签名，无需额外环境变量。
+
+CI（GitHub Actions）推送 `master`/`main` 自动构建并校验签名：
+
+- 产物 `tvlink-*-signed.apk`（Actions Artifacts）
+- 同时发布到 GitHub Releases（tag `v<版本>-<构建号>`）
 
 本地：
 
 ```bash
 # local.properties 配置 sdk.dir
+./gradlew assembleRelease
+# 产物 app/build/outputs/apk/release/app-release.apk（已签名）
+
 ./gradlew assembleDebug
-# 产物 app/build/outputs/apk/debug/app-debug.apk
+# 产物 app/build/outputs/apk/debug/app-debug.apk（已签名）
 ```
+
+> 注意：keystore 与密码随源码公开，仅用于个人技术验证；正式发布请改用私密签名。
 
 ## 已知限制
 

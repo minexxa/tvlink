@@ -22,17 +22,13 @@ android {
         }
     }
 
-    // 签名可选：仅当环境变量提供了 keystore 才启用，CI 未配置时产出无签名包。
+    // 签名信息直接写入工程：keystore 文件放 app/signing/，密码/别名硬编码。
     signingConfigs {
         create("release") {
-            val ksPath = System.getenv("SIGNING_KEYSTORE_FILE")
-            val ksFile = if (!ksPath.isNullOrBlank()) file(ksPath) else null
-            if (ksFile != null && ksFile.exists()) {
-                storeFile = ksFile
-                storePassword = System.getenv("SIGNING_STORE_PASSWORD")
-                keyAlias = System.getenv("SIGNING_KEY_ALIAS")
-                keyPassword = System.getenv("SIGNING_KEY_PASSWORD")
-            }
+            storeFile = file("signing/tvlink.jks")
+            storePassword = "tvlink2026"
+            keyAlias = "tvlink"
+            keyPassword = "tvlink2026"
         }
     }
 
@@ -44,10 +40,10 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
-            val ksPath = System.getenv("SIGNING_KEYSTORE_FILE")
-            if (!ksPath.isNullOrBlank() && file(ksPath).exists()) {
-                signingConfig = signingConfigs.getByName("release")
-            }
+            signingConfig = signingConfigs.getByName("release")
+        }
+        debug {
+            signingConfig = signingConfigs.getByName("release")
         }
     }
 

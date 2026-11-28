@@ -29,8 +29,15 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x ./gradlew
 
-      - name: Build release APK
+      - name: Build signed release APK
         run: ./gradlew assembleRelease --no-daemon
+
+      - name: Verify APK is signed
+        run: |
+          set -e
+          APK=$(find app/build/outputs/apk/release -name "*.apk" | head -n 1)
+          echo "APK: $APK"
+          $ANDROID_HOME/build-tools/*/apksigner verify --verbose "$APK" | head -20
 
       - name: Locate & rename APK
         id: apk
@@ -41,13 +48,22 @@ jobs:
             echo "未找到 APK 产物"; exit 1
           fi
           VER=$(grep -oP 'versionName\s*=\s*"\K[^"]+' app/build.gradle.kts | head -n 1)
-          OUT="tvlink-${VER}-unsigned.apk"
+          OUT="tvlink-${VER}-signed.apk"
           cp "$SRC" "$OUT"
           echo "path=$OUT" >> "$GITHUB_OUTPUT"
+          echo "ver=$VER" >> "$GITHUB_OUTPUT"
           ls -lh "$OUT"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: tvlink-apk
+          name: tvlink-release-signed
           path: ${{ steps.apk.outputs.path }}
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.apk.outputs.ver }}-${{ github.run_number }}
+          name: TVLink v${{ steps.apk.outputs.ver }} (#${{ github.run_number }})
+          files: ${{ steps.apk.outputs.path }}
+          generate_release_notes: true
