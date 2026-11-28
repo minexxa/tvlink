@@ -36,8 +36,8 @@ class MainActivity : ComponentActivity() {
                 val state by vm.state.collectAsState()
                 var url by remember { mutableStateOf("") }
 
-                // 非首页状态：返回键回到首页（加载/候选/错误/播放都可退出）
-                BackHandler(enabled = state !is PlayState.Idle) {
+                // 非首页状态：返回键回到首页（弹窗/设置由 PlayerScreen 内部优先处理）
+                BackHandler(enabled = state !is PlayState.Idle && state !is PlayState.Ready) {
                     vm.backToIdle()
                 }
 

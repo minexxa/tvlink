@@ -87,6 +87,9 @@ dependencies {
     implementation("androidx.media3:media3-ui:$media3Version")
     implementation("androidx.media3:media3-common:$media3Version")
 
+    // 弹幕大师（B 站 DanmakuFlameMaster）
+    implementation("com.github.ctiao:DanmakuFlameMaster:0.9.25")
+
     // 网络 + JSON
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.7.3")
